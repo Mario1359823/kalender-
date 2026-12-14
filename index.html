@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-v="2026-12-14-7">
+<html lang="de" data-v="2026-12-14-8">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -163,7 +163,7 @@ footer{display:flex;gap:18px;align-items:center;padding:6px 6px 0;flex-shrink:0;
 footer i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 footer .err{margin-left:auto;color:var(--we)}
 .ph{position:absolute;inset:0;border-radius:20px;background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:18px;font-weight:600;overflow:hidden}
-.ph img{width:100%;height:100%;object-fit:cover}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}.slide.in{opacity:1}.slide.out{opacity:0}.slide .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.55)}.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 </style>
   <footer>
     <span><i style="background:var(--dienst)"></i>Dienst</span>
@@ -340,8 +340,14 @@ footer .err{margin-left:auto;color:var(--we)}
   function render(dir){renderTitle();renderSide();
     if(view==='week')renderWeek(dir);else if(view==='month')renderMonth(dir);else renderPhotos();
     fit();}
+  var phOrder=[],phI=0,phKey='';
   function renderPhotos(){var p=document.getElementById('ph');var ph=data&&data.photos||[];
-    p.innerHTML=ph.length?'<img src="'+esc(ph[Math.floor(Date.now()/60000)%ph.length])+'">':'Fotos folgen – Album wird noch verbunden'}
+    if(!ph.length){p.innerHTML='Fotos folgen – Album wird noch verbunden';return}
+    var k=ph.length+'|'+ph[0];if(k!==phKey){phKey=k;phOrder=ph.map(function(_,i){return i});for(var i=phOrder.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=phOrder[i];phOrder[i]=phOrder[j];phOrder[j]=t}phI=0}
+    var u=esc(ph[phOrder[phI++%phOrder.length]]);
+    var pre=new Image();pre.onload=function(){var d=document.createElement('div');d.className='slide';d.innerHTML='<div class="bg" style="background-image:url(\''+u+'\')"></div><img src="'+u+'">';
+      p.querySelectorAll('.slide').forEach(function(o){o.classList.add('out');setTimeout(function(){o.remove()},1200)});
+      if(!p.querySelector('.slide'))p.textContent='';p.appendChild(d);requestAnimationFrame(function(){d.classList.add('in')})};pre.src=u.replace(/&amp;/g,'&')}
 
   function setView(v){view=v;document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
     document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id===v)});}
@@ -421,7 +427,7 @@ footer .err{margin-left:auto;color:var(--we)}
   setInterval(function(){load(true)},10*60*1000);
   setInterval(function(){if(document.activeElement!==sin)listCall()},60*1000);
   setInterval(function(){night();renderSide()},20*1000);
-  setInterval(function(){if(view==='photos')renderPhotos()},60*1000);
+  setInterval(function(){if(view==='photos')renderPhotos()},20*1000);
   setInterval(function(){var d=new Date();if(d.getHours()===4&&d.getMinutes()<1)location.reload()},60*1000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)load(true)});
   window.addEventListener('resize',function(){fit()});
