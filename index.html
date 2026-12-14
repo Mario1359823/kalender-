@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-v="2026-12-14-5">
+<html lang="de" data-v="2026-12-14-6">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -31,38 +31,53 @@ html,body{margin:0;height:100%;background:radial-gradient(1200px 700px at 70% -1
 <div id="app">
 
 <style>
-aside{width:232px;flex-shrink:0;border-radius:24px;border:1px solid rgba(255,255,255,.07);box-shadow:0 20px 50px rgba(0,0,0,.35);background:radial-gradient(260px 200px at 20% 0%,rgba(139,124,255,.35),transparent 70%),linear-gradient(165deg,var(--wx1),var(--wx2));color:#fff;padding:20px 18px;display:flex;flex-direction:column;overflow:hidden;position:relative}
-html.night aside{color:#B9B8D8}
-aside .clock{font-size:54px;font-weight:700;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
-aside .day{font-size:17px;font-weight:600;opacity:.9;margin-top:6px}
-aside .now{display:flex;align-items:center;gap:10px;margin-top:22px}
-aside .now svg{width:62px;height:62px;flex-shrink:0}
-aside .temp{font-size:50px;font-weight:700;letter-spacing:-2px;line-height:1}
-aside .desc{font-size:15px;font-weight:600;opacity:.85;margin-top:4px}
-aside .facts{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:14px;font-size:13px;font-weight:600;opacity:.85}
-aside .facts span{display:flex;align-items:center;gap:5px}
-aside .sep{height:1px;background:rgba(255,255,255,.16);margin:16px 0 12px}
-aside .hours{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:12px;font-weight:600}
-aside .hours svg{width:26px;height:26px;display:block;margin:4px auto}
-aside .hours b{font-size:15px}
-aside .hours i{font-style:normal;opacity:.65;font-size:11px;display:block}
-aside .week{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:600}
-aside .week div{display:grid;grid-template-columns:30px 26px 1fr auto;align-items:center;gap:6px}
-aside .week svg{width:24px;height:24px}
-aside .week .pop{opacity:.65;font-size:12px;text-align:right}
-aside .week .t{text-align:right;font-variant-numeric:tabular-nums}
-aside .week .t em{font-style:normal;opacity:.6;margin-right:4px}
-aside .foot{margin-top:auto;font-size:11px;opacity:.55;font-weight:500}
+aside{width:250px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;min-height:0}
+.wxcard{border-radius:22px;border:1px solid rgba(255,255,255,.07);box-shadow:0 14px 40px rgba(0,0,0,.3);background:radial-gradient(240px 160px at 15% 0%,rgba(139,124,255,.35),transparent 70%),linear-gradient(165deg,var(--wx1),var(--wx2));color:#fff;padding:14px 16px 12px;flex-shrink:0}
+html.night .wxcard{color:#9C9BBE}
+.wxtop{display:flex;align-items:baseline;justify-content:space-between}
+.clock{font-size:40px;font-weight:700;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums}
+.sday{font-size:13px;font-weight:600;opacity:.8;text-align:right;line-height:1.25}
+.now{display:flex;align-items:center;gap:8px;margin-top:10px}
+.now svg{width:44px;height:44px;flex-shrink:0}
+.temp{font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1}
+.desc{font-size:13px;font-weight:600;opacity:.82;margin-top:2px}
+.facts{font-size:12px;font-weight:600;opacity:.7;margin-top:8px;display:flex;flex-wrap:wrap;gap:3px 10px}
+.week5{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.14);font-size:12px;font-weight:600}
+.week5 svg{width:24px;height:24px;display:block;margin:2px auto}
+.week5 b{font-size:13px}.week5 em{font-style:normal;opacity:.6;margin-left:2px}
+.shop{flex:1;min-height:0;border-radius:22px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;padding:14px 12px 10px}
+.shop h3{margin:0 4px 10px;font-size:17px;display:flex;align-items:center;gap:8px}
+.shop h3 .cnt{font-size:12px;font-weight:700;color:#fff;background:var(--accent);border-radius:10px;padding:2px 8px}
+.addrow{display:flex;gap:6px;flex-shrink:0}
+.addrow input{flex:1;min-width:0;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px inherit;font-family:inherit;padding:10px 11px;border-radius:12px;outline:none;-webkit-user-select:text;user-select:text}
+.addrow input:focus{border-color:var(--accent)}
+.addrow button{border:0;border-radius:12px;width:42px;font-size:19px;color:#fff;background:var(--accent);flex-shrink:0}
+.addrow button.mic{background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
+.addrow button.mic.rec{background:#E8445A;color:#fff;border-color:#E8445A;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(232,68,90,.25)}}
+.items{flex:1;min-height:0;overflow-y:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+.it{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;cursor:pointer}
+.it .bx{width:22px;height:22px;border-radius:7px;border:2px solid var(--mute);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;transition:all .15s}
+.it.done{opacity:.45}.it.done span.tx{text-decoration:line-through}
+.it.done .bx{background:var(--carsten2);border-color:var(--carsten2)}
+.it:last-child{border-bottom:0}
+.empty{color:var(--mute);font-size:14px;font-weight:600;padding:14px 6px;text-align:center}
+.clr{border:0;background:none;color:var(--mute);font:600 13px inherit;font-family:inherit;padding:8px 4px 0;align-self:flex-start;flex-shrink:0}
+.foot{font-size:11px;color:var(--mute);font-weight:500;padding:0 6px}
 </style>
 <aside>
-  <div class="clock" id="clock">--:--</div>
-  <div class="day" id="sday"></div>
-  <div class="now"><div id="wicon"></div><div><div class="temp" id="wtemp">–</div><div class="desc" id="wdesc"></div></div></div>
-  <div class="facts" id="wfacts"></div>
-  <div class="sep"></div>
-  <div class="hours" id="whours"></div>
-  <div class="sep"></div>
-  <div class="week" id="wweek"></div>
+  <div class="wxcard">
+    <div class="wxtop"><div class="clock" id="clock">--:--</div><div class="sday" id="sday"></div></div>
+    <div class="now"><div id="wicon"></div><div><div class="temp" id="wtemp">–</div><div class="desc" id="wdesc"></div></div></div>
+    <div class="facts" id="wfacts"></div>
+    <div class="week5" id="wweek"></div>
+  </div>
+  <div class="shop">
+    <h3>🛒 Einkaufen <span class="cnt" id="scnt" style="display:none"></span></h3>
+    <div class="addrow"><input id="sin" placeholder="Hinzufügen …" enterkeyhint="done" autocomplete="off" autocorrect="on"><button class="mic" id="smic" aria-label="Sprechen">🎤</button><button id="sadd" aria-label="Hinzufügen">＋</button></div>
+    <div class="items" id="slist"><div class="empty">Liste ist leer</div></div>
+    <button class="clr" id="sclr" style="display:none">Erledigte entfernen</button>
+  </div>
   <div class="foot" id="stand"></div>
 </aside>
 
@@ -218,20 +233,51 @@ footer .err{margin-left:auto;color:var(--we)}
   function renderSide(){
     var n=new Date();
     document.getElementById('clock').textContent=pad(n.getHours())+':'+pad(n.getMinutes());
-    document.getElementById('sday').textContent=WDL[n.getDay()]+', '+n.getDate()+'. '+MON[n.getMonth()];
+    document.getElementById('sday').innerHTML=WDL[n.getDay()]+'<br>'+n.getDate()+'. '+MON[n.getMonth()];
     if(!wx) return;
-    var day=wx.isDay!==0;
-    document.getElementById('wicon').innerHTML=icon(wx.code,day);
+    document.getElementById('wicon').innerHTML=icon(wx.code,wx.isDay!==0);
     document.getElementById('wtemp').textContent=wx.temp+'°';
     document.getElementById('wdesc').textContent=wx.text+' · '+wx.lo+'° / '+wx.hi+'°';
-    document.getElementById('wfacts').innerHTML=
-      (wx.feels!=null?'<span>🌡 gefühlt '+wx.feels+'°</span>':'')+
-      (wx.pop!=null?'<span>☂︎ '+wx.pop+' %</span>':'')+
-      (wx.wind!=null?'<span>〰 '+wx.wind+' km/h</span>':'')+
-      (wx.sunrise?'<span>☀︎ '+wx.sunrise+'–'+wx.sunset+'</span>':'');
-    document.getElementById('whours').innerHTML=(wx.hours||[]).map(function(h){var hh=+h.t.slice(0,2);return '<div><i>'+h.t+'</i>'+icon(h.code,hh>=8&&hh<17)+'<b>'+h.temp+'°</b>'+(h.pop!=null&&h.pop>=20?'<i>'+h.pop+' %</i>':'<i>&nbsp;</i>')+'</div>'}).join('');
-    document.getElementById('wweek').innerHTML=(wx.week||[]).map(function(w,i){var d=pDate(w.d);return '<div><span>'+WDS[d.getDay()]+'</span>'+icon(w.code,true)+'<span class="pop">'+(w.pop!=null&&w.pop>=20?w.pop+' %':'')+'</span><span class="t"><em>'+w.lo+'°</em>'+w.hi+'°</span></div>'}).join('');
+    document.getElementById('wfacts').innerHTML=(wx.pop!=null?'<span>☂︎ '+wx.pop+' %</span>':'')+(wx.feels!=null?'<span>gefühlt '+wx.feels+'°</span>':'')+(wx.sunset?'<span>☀︎ '+wx.sunrise+'–'+wx.sunset+'</span>':'');
+    document.getElementById('wweek').innerHTML=(wx.week||[]).map(function(w){var d=pDate(w.d);return '<div>'+WDS[d.getDay()]+icon(w.code,true)+'<b>'+w.hi+'°</b><em>'+w.lo+'°</em></div>'}).join('');
   }
+
+  // ---------- Einkaufsliste ----------
+  var LAPI='https://uuujevqjfnegbzalxdev.supabase.co/functions/v1/fridge?api=list&token='+encodeURIComponent(TOKEN);
+  var items=[];
+  function renderList(){
+    var open=items.filter(function(x){return !x.done}).length, done=items.length-open;
+    var c=document.getElementById('scnt'); c.textContent=open; c.style.display=open?'inline-block':'none';
+    document.getElementById('sclr').style.display=done?'block':'none';
+    document.getElementById('slist').innerHTML=items.length?items.map(function(x){return '<div class="it'+(x.done?' done':'')+'" data-id="'+x.id+'"><span class="bx">'+(x.done?'✓':'')+'</span><span class="tx">'+esc(x.text)+'</span></div>'}).join(''):'<div class="empty">Liste ist leer</div>';
+  }
+  function listCall(body){
+    return fetch(LAPI,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})
+      .then(function(r){return r.json()}).then(function(j){if(Array.isArray(j)){items=j;renderList()}}).catch(function(){});
+  }
+  function addItem(txt){txt=(txt||'').trim();if(!txt)return;
+    txt.split(/,| und /i).forEach(function(t){t=t.trim();if(t)items.push({id:-Math.random(),text:t.charAt(0).toUpperCase()+t.slice(1),done:false})});renderList();
+    listCall({add:txt});}
+  var sin=document.getElementById('sin');
+  document.getElementById('sadd').addEventListener('click',function(){addItem(sin.value);sin.value='';sin.blur()});
+  sin.addEventListener('keydown',function(e){if(e.key==='Enter'){addItem(sin.value);sin.value='';sin.blur()}});
+  function toggle(id){var x=items.filter(function(i){return i.id===id})[0];if(!x||id<0)return;x.done=!x.done;
+    items.sort(function(a,b){return a.done-b.done});renderList();listCall({done:id,value:x.done})}
+  document.getElementById('slist').addEventListener('click',function(e){var t=e.target.closest('.it');if(t)toggle(+t.dataset.id)});
+  document.getElementById('sclr').addEventListener('click',function(){items=items.filter(function(x){return !x.done});renderList();listCall({clear:true})});
+  // Sprache
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null;
+  document.getElementById('smic').addEventListener('click',function(){
+    var b=this;
+    if(!SR){sin.placeholder='Mikrofon auf der Tastatur antippen';sin.focus();return}
+    if(rec){rec.stop();return}
+    rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.maxAlternatives=1;
+    var finalTxt='';b.classList.add('rec');
+    rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++){t+=e.results[i][0].transcript}sin.value=t;if(e.results[e.results.length-1].isFinal)finalTxt=t};
+    rec.onerror=function(){};
+    rec.onend=function(){b.classList.remove('rec');rec=null;var t=finalTxt||sin.value;if(t){addItem(t);sin.value=''}};
+    try{rec.start()}catch(e){b.classList.remove('rec');rec=null;sin.focus()}
+  });
 
   // ---------- Termine ----------
   var ABBR=[[/Weihnachtsschließ/gi,'Weihn.-schließ'],[/Weihnachten/gi,'Weihn.'],[/Weihnachts(?=\w)/gi,'Weihn.-'],[/Vorauszahlung/gi,'VZ'],[/Rufnummernmitnahme/gi,'Rufnr.-Mitnahme']];
@@ -340,7 +386,7 @@ footer .err{margin-left:auto;color:var(--we)}
     else if(dir){evs=[];render(dir)}
     fetch(API+'&from='+r.from+'&days='+r.days,{cache:'no-store'}).then(function(x){if(!x.ok)throw new Error('HTTP '+x.status);return x.json()})
       .then(function(j){cache[key]={d:j,at:Date.now()};if(range().from+'/'+range().days!==key)return;data=j;evs=j.events;wx=j.wx||wx;
-        document.getElementById('stand').textContent='Aktualisiert '+j.stand;showErr('');render(0)})
+        document.getElementById('stand').textContent='Aktualisiert '+j.stand;listCall();showErr('');render(0)})
       .catch(function(e){showErr('Keine Verbindung')});
   }
   function showErr(m){document.getElementById('err').textContent=m}
@@ -359,7 +405,7 @@ footer .err{margin-left:auto;color:var(--we)}
   });
   // Wischen: hoch/runter = Woche/Monat weiter/zurück, links/rechts = Ansicht wechseln
   var sx=null,sy=null,moved=false,tapped=0;
-  document.addEventListener('touchstart',function(e){if(document.getElementById('sheetbg').classList.contains('on'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;moved=false},{passive:true});
+  document.addEventListener('touchstart',function(e){if(document.getElementById('sheetbg').classList.contains('on')||e.target.closest('aside'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;moved=false},{passive:true});
   document.addEventListener('touchmove',function(e){if(sx===null)return;if(Math.abs(e.touches[0].clientX-sx)>12||Math.abs(e.touches[0].clientY-sy)>12)moved=true;e.preventDefault()},{passive:false});
   document.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
     if(Math.abs(dx)<12&&Math.abs(dy)<12){var t=e.target&&e.target.closest&&e.target.closest('.ev');if(t){tapped=Date.now();openSheet(+t.dataset.i)}}
@@ -375,8 +421,9 @@ footer .err{margin-left:auto;color:var(--we)}
   function night(){var n=new Date(),h=n.getHours()+n.getMinutes()/60;document.documentElement.classList.toggle('night',h>=22||h<6.5)}
 
   setInterval(function(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/data-v="([^"]+)"/);if(m&&m[1]!==VER)location.reload()}).catch(function(){})},3*60*1000);
-  dow('dow1');dow('dow2');night();setView('week');renderSide();load(true);
+  dow('dow1');dow('dow2');night();setView('week');renderSide();load(true);listCall();
   setInterval(function(){load(true)},10*60*1000);
+  setInterval(function(){if(document.activeElement!==sin)listCall()},60*1000);
   setInterval(function(){night();renderSide()},20*1000);
   setInterval(function(){if(view==='photos')renderPhotos()},60*1000);
   setInterval(function(){var d=new Date();if(d.getHours()===4&&d.getMinutes()<1)location.reload()},60*1000);
