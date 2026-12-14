@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#ffffff" />
+<title>Kalender</title>
+<style>
+/*<![CDATA[*/
+:root{
+  --bg:#fff;--fg:#111;--mute:#777;--line:#e4e4e4;--cell:#fafafa;--today:#111;--todayfg:#fff;--we:#C0141A;
+  --dienst:#111111;--mario:#C0141A;--carsten:#1E7A3A;--jamie:#F2D400;--familie:#1A3FA8;
+}
+html.night{--bg:#000;--fg:#9a9a9a;--mute:#555;--line:#1c1c1c;--cell:#070707;--today:#bbb;--todayfg:#000;--we:#8a2a2e;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:18px;padding:10px 18px 6px;flex-shrink:0}
+header .date{font-size:26px;font-weight:700;letter-spacing:-.3px}
+header .date small{font-weight:500;color:var(--mute);font-size:18px;margin-left:8px}
+header .wx{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;color:var(--mute)}
+header .wx b{color:var(--fg);font-size:24px}
+header .spacer{flex:1}
+nav{display:flex;gap:4px;background:var(--line);border-radius:12px;padding:3px}
+nav button{border:0;background:transparent;color:var(--mute);font:600 15px/1 inherit;padding:9px 16px;border-radius:9px}
+nav button.on{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+html.night nav button.on{box-shadow:none}
+header .arrows{display:flex;gap:2px}
+header .arrows button{border:0;background:transparent;color:var(--mute);font:700 22px/1 inherit;padding:6px 10px;border-radius:9px}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;padding:0 14px 10px;display:none;flex-direction:column}
+.view.on{display:flex}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;flex-shrink:0;padding:0 0 4px}
+.dow div{font-size:13px;font-weight:700;color:var(--mute);padding-left:6px}
+.dow div.we{color:var(--we)}
+.day{background:var(--cell);border-radius:12px;padding:6px 6px 4px;display:flex;flex-direction:column;min-height:0;overflow:hidden;border:1px solid transparent}
+.day.other{opacity:.45}
+.day .n{font-size:17px;font-weight:700;line-height:1;margin:0 0 6px 2px;display:inline-flex;align-items:center;height:26px;padding:0 7px;border-radius:13px;align-self:flex-start}
+.day.we .n{color:var(--we)}
+.day.today{border-color:var(--today)}
+.day.today .n{background:var(--today);color:var(--todayfg)}
+.ev{border-radius:7px;padding:4px 7px;margin-bottom:3px;font-size:14px;font-weight:600;line-height:1.2;overflow:hidden;color:#fff;flex-shrink:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ev .t{opacity:.85;font-weight:700;margin-right:4px}
+.ev.jamie{color:#111}
+.ev.abw{background:var(--bg)!important;color:var(--fg);border:2px solid currentColor}
+.ev.abw.dienst{border-color:var(--dienst)}.ev.abw.mario{border-color:var(--mario)}.ev.abw.carsten{border-color:var(--carsten)}.ev.abw.jamie{border-color:var(--jamie)}.ev.abw.familie{border-color:var(--familie)}
+.ev.dienst{background:var(--dienst)}.ev.mario{background:var(--mario)}.ev.carsten{background:var(--carsten)}.ev.jamie{background:var(--jamie)}.ev.familie{background:var(--familie)}
+html.night .ev{filter:brightness(.55)}
+.more{font-size:13px;font-weight:700;color:var(--mute);padding-left:4px}
+.month .ev{font-size:12px;padding:2px 5px;-webkit-line-clamp:1;margin-bottom:2px}
+.month .day .n{font-size:14px;height:22px;margin-bottom:3px}
+footer{display:flex;gap:16px;align-items:center;padding:6px 18px 10px;flex-shrink:0;font-size:13px;font-weight:600;color:var(--mute)}
+footer .sw{display:inline-block;width:14px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+footer .sw.abw{border:1.5px solid var(--fg);background:transparent}
+footer .stand{margin-left:auto;font-weight:500}
+#photos{align-items:center;justify-content:center;text-align:center;color:var(--mute);font-size:18px}
+#photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.err{position:absolute;left:18px;bottom:40px;background:#C0141A;color:#fff;font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;display:none}
+/*]]>*/
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="date" id="hdate"></div>
+    <div class="wx" id="hwx"></div>
+    <div class="spacer"></div>
+    <div class="arrows"><button id="prev">&#8249;</button><button id="next">&#8250;</button></div>
+    <nav>
+      <button data-v="week" class="on">Woche</button>
+      <button data-v="month">Monat</button>
+      <button data-v="photos">Fotos</button>
+    </nav>
+  </header>
+  <main>
+    <section class="view on" id="week">
+      <div class="dow" id="dow1"></div>
+      <div class="grid" id="wgrid"></div>
+    </section>
+    <section class="view month" id="month">
+      <div class="dow" id="dow2"></div>
+      <div class="grid" id="mgrid"></div>
+    </section>
+    <section class="view" id="photos"><div id="pmsg">Fotos: noch kein Album verbunden</div></section>
+    <div class="err" id="err"></div>
+  </main>
+  <footer>
+    <span><i class="sw" style="background:var(--dienst)"></i>Dienst</span>
+    <span><i class="sw" style="background:var(--mario)"></i>Mario</span>
+    <span><i class="sw" style="background:var(--carsten)"></i>Carsten</span>
+    <span><i class="sw" style="background:var(--jamie)"></i>Jamie</span>
+    <span><i class="sw" style="background:var(--familie)"></i>Familie</span>
+    <span><i class="sw abw"></i>Abwesend</span>
+    <span class="stand" id="stand"></span>
+  </footer>
+</div>
+<script>
+//<![CDATA[
+(function(){
+  var TOKEN = new URLSearchParams(location.search).get('token') || '';
+  var API = 'https://uuujevqjfnegbzalxdev.supabase.co/functions/v1/fridge?api=events&token=' + encodeURIComponent(TOKEN);
+  if(!TOKEN){document.body.innerHTML='<p style="padding:40px;font:600 20px -apple-system">Bitte den Link mit ?token=... oeffnen.</p>';return;}
+  var WD = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+  var WDL = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  var MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  var view = 'week', offW = 0, offM = 0, data = null, lastPhoto = -1;
+
+  function pad(n){return (n<10?'0':'')+n}
+  function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function addD(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+  function today(){var d=new Date();d.setHours(0,0,0,0);return d}
+  function monday(d){var x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+
+  function evText(e){
+    var t = e.t || '';
+    if (e.l) return '<span class="t">'+esc(e.l)+'</span>'+esc(t);
+    if (e.s && t.indexOf(e.s)<0) return '<span class="t">'+esc(e.s)+'</span>'+esc(t);
+    return esc(t);
+  }
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+  function evHtml(e){return '<div class="ev '+e.src+(e.k==='abw'?' abw':'')+'">'+evText(e)+'</div>'}
+
+  function byDate(){
+    var m={}; if(!data) return m;
+    data.events.forEach(function(e){(m[e.d]=m[e.d]||[]).push(e)});
+    var P={dienst:0,mario:1,carsten:2,jamie:3,familie:4};
+    Object.keys(m).forEach(function(k){m[k].sort(function(a,b){
+      var as=a.s||'', bs=b.s||'';
+      if(!a.s&&b.s) return -1; if(a.s&&!b.s) return 1;
+      return as<bs?-1:as>bs?1:(P[a.src]-P[b.src]);
+    })});
+    return m;
+  }
+  function dayCell(d, map, cls, max){
+    var k=iso(d), list=map[k]||[], t=today(), isT=k===iso(t), we=d.getDay()===0||d.getDay()===6;
+    var h='<div class="day'+(isT?' today':'')+(we?' we':'')+cls+'"><div class="n">'+(d.getDate()===1?d.getDate()+'. '+MON[d.getMonth()].slice(0,3):d.getDate())+'</div>';
+    var n=Math.min(list.length,max);
+    for(var i=0;i<n;i++) h+=evHtml(list[i]);
+    if(list.length>n) h+='<div class="more">+'+(list.length-n)+'</div>';
+    return h+'</div>';
+  }
+  function dow(id){document.getElementById(id).innerHTML=WD.map(function(w,i){return '<div'+(i>=5?' class="we"':'')+'>'+w+'</div>'}).join('')}
+
+  function renderWeek(){
+    var map=byDate(), start=addD(monday(today()),offW*7), h='';
+    for(var i=0;i<14;i++) h+=dayCell(addD(start,i),map,'',6);
+    var g=document.getElementById('wgrid'); g.style.gridTemplateRows='1fr 1fr'; g.innerHTML=h;
+  }
+  function renderMonth(){
+    var map=byDate(), t=today(), first=new Date(t.getFullYear(),t.getMonth()+offM,1), start=monday(first), h='';
+    for(var i=0;i<42;i++){var d=addD(start,i); h+=dayCell(d,map,d.getMonth()!==first.getMonth()?' other':'',4);}
+    var g=document.getElementById('mgrid'); g.style.gridTemplateRows='repeat(6,1fr)'; g.innerHTML=h;
+  }
+  function renderHeader(){
+    var t=new Date();
+    var txt;
+    if(view==='month'){var f=new Date(t.getFullYear(),t.getMonth()+offM,1); txt=MON[f.getMonth()]+' '+f.getFullYear();}
+    else if(view==='week'&&offW!==0){var s=addD(monday(today()),offW*7); txt='KW '+isoWeek(s)+' <small>'+s.getDate()+'. '+MON[s.getMonth()]+'</small>';}
+    else txt=WDL[t.getDay()]+', '+t.getDate()+'. '+MON[t.getMonth()]+'<small>KW '+isoWeek(t)+'</small>';
+    document.getElementById('hdate').innerHTML=txt;
+    var w=data&&data.wx; document.getElementById('hwx').innerHTML=w?'<b>'+w.temp+'°</b> '+w.text+' · '+w.lo+'/'+w.hi+'°':'';
+    document.getElementById('stand').textContent=data?'Stand '+data.stand:'';
+  }
+  function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var dn=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dn+3);var fy=new Date(Date.UTC(t.getUTCFullYear(),0,4));return 1+Math.round(((t-fy)/864e5-3+((fy.getUTCDay()+6)%7))/7)}
+
+  function render(){renderHeader(); if(view==='week') renderWeek(); else if(view==='month') renderMonth(); else renderPhotos();}
+  function renderPhotos(){
+    var p=document.getElementById('photos');
+    if(!data||!data.photos||!data.photos.length){p.innerHTML='<div id="pmsg">Fotos: noch kein Album verbunden</div>';return;}
+    lastPhoto=(lastPhoto+1)%data.photos.length;
+    p.innerHTML='<img src="'+data.photos[lastPhoto]+'" />';
+  }
+  function setView(v){view=v; document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+    document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id===v)});
+    document.getElementById('prev').style.visibility=document.getElementById('next').style.visibility=(v==='photos'?'hidden':'visible'); render();}
+
+  function range(){
+    var t=today(), from, days;
+    if(view==='month'){var f=new Date(t.getFullYear(),t.getMonth()+offM,1); from=monday(f); days=42;}
+    else {from=addD(monday(t),offW*7); days=14;}
+    return {from:iso(from),days:days};
+  }
+  var cache={};
+  function load(force){
+    var r=range(), key=r.from+'/'+r.days;
+    if(!force&&cache[key]&&Date.now()-cache[key].at<10*60*1000){data=cache[key].d;render();return;}
+    fetch(API+'&from='+r.from+'&days='+r.days,{cache:'no-store'}).then(function(x){if(!x.ok)throw new Error('HTTP '+x.status);return x.json()})
+      .then(function(j){cache[key]={d:j,at:Date.now()};data=j;render();showErr('')})
+      .catch(function(e){showErr('Keine Verbindung ('+e.message+')');if(cache[key]){data=cache[key].d;render()}});
+  }
+  function showErr(m){var e=document.getElementById('err');e.textContent=m;e.style.display=m?'block':'none'}
+
+  // Nachtmodus 22:00-06:30
+  function night(){var h=new Date().getHours()+new Date().getMinutes()/60; var on=h>=22||h<6.5; document.documentElement.classList.toggle('night',on);}
+
+  document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){offW=0;offM=0;setView(b.dataset.v);load();})});
+  document.getElementById('prev').addEventListener('click',function(){if(view==='week')offW--;else offM--;load();});
+  document.getElementById('next').addEventListener('click',function(){if(view==='week')offW++;else offM++;load();});
+  var sx=null,sy=null;
+  document.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  document.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
+    if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx))return;
+    var order=['week','month','photos'],i=order.indexOf(view);
+    if(dx<0&&i<2){offW=0;offM=0;setView(order[i+1]);load();} else if(dx>0&&i>0){offW=0;offM=0;setView(order[i-1]);load();}
+  },{passive:true});
+  // Zurueck zu Heute nach 5 Minuten ohne Beruehrung
+  var idle; function touched(){clearTimeout(idle);idle=setTimeout(function(){offW=0;offM=0;if(view!=='photos')setView('week');load();},5*60*1000)}
+  document.addEventListener('touchstart',touched,{passive:true}); touched();
+
+  dow('dow1'); dow('dow2'); night(); setView('week'); load(true);
+  setInterval(function(){load(true)},10*60*1000);
+  setInterval(night,60*1000);
+  setInterval(function(){if(view==='photos')renderPhotos()},60*1000);
+  setInterval(function(){var d=new Date(); if(d.getHours()===4&&d.getMinutes()<2) location.reload();},60*1000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)load(true)});
+})();
+//]]>
+</script>
+</body>
+</html>
