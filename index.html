@@ -42,7 +42,8 @@ main{flex:1;min-height:0;position:relative}
 .day.we .n{color:var(--we)}
 .day.today{border-color:var(--today)}
 .day.today .n{background:var(--today);color:var(--todayfg)}
-.ev{border-radius:8px;padding:5px 8px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;margin-bottom:4px;font-size:17px;font-weight:600;line-height:1.2;overflow:hidden;color:#fff;flex-shrink:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.ev{border-radius:8px;padding:5px 8px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;margin-bottom:4px;font-size:17px;font-weight:600;line-height:1.2;overflow:hidden;color:#fff;flex-shrink:0}
+.day.s1 .ev{font-size:15px;padding:4px 7px}.day.s2 .ev{font-size:13px;padding:3px 6px;margin-bottom:3px}.day.s3 .ev{font-size:13px;padding:2px 6px;margin-bottom:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ev .t{opacity:.85;font-weight:700;margin-right:4px}
 .ev.jamie{color:#111}
 .ev.abw{background:var(--bg)!important;color:var(--fg);border:2px solid currentColor}
@@ -50,7 +51,8 @@ main{flex:1;min-height:0;position:relative}
 .ev.dienst{background:var(--dienst)}.ev.mario{background:var(--mario)}.ev.carsten{background:var(--carsten)}.ev.jamie{background:var(--jamie)}.ev.familie{background:var(--familie)}
 html.night .ev{filter:brightness(.55)}
 .more{font-size:13px;font-weight:700;color:var(--mute);padding-left:4px}
-.month .ev{font-size:13px;padding:2px 6px;-webkit-line-clamp:1;margin-bottom:2px}
+.month .ev{font-size:13px;padding:2px 6px;margin-bottom:2px}
+.month .day.s1 .ev,.month .day.s2 .ev,.month .day.s3 .ev{font-size:12px;padding:1px 5px;margin-bottom:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
 .month .day .n{font-size:14px;height:22px;margin-bottom:3px}
 footer{display:flex;gap:16px;align-items:center;padding:6px 18px 10px;flex-shrink:0;font-size:14px;font-weight:600;color:var(--mute)}
 footer .sw{display:inline-block;width:14px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -167,7 +169,14 @@ footer .stand{margin-left:auto;font-weight:500}
   }
   function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var dn=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dn+3);var fy=new Date(Date.UTC(t.getUTCFullYear(),0,4));return 1+Math.round(((t-fy)/864e5-3+((fy.getUTCDay()+6)%7))/7)}
 
-  function render(){renderHeader(); if(view==='week') renderWeek(); else if(view==='month') renderMonth(); else renderPhotos();}
+  function fit(){
+    document.querySelectorAll('.view.on .day').forEach(function(d){
+      d.classList.remove('s1','s2','s3');
+      var steps=['s1','s2','s3'], i=0;
+      while(d.scrollHeight>d.clientHeight+1 && i<steps.length){ d.classList.add(steps[i]); i++; }
+    });
+  }
+  function render(){renderHeader(); if(view==='week') renderWeek(); else if(view==='month') renderMonth(); else renderPhotos(); fit();}
   function renderPhotos(){
     var p=document.getElementById('photos');
     if(!data||!data.photos||!data.photos.length){p.innerHTML='<div id="pmsg">Fotos: noch kein Album verbunden</div>';return;}
