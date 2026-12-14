@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-v="2026-12-14-9">
+<html lang="de" data-v="2026-12-14-10">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -386,7 +386,7 @@ footer .err{margin-left:auto;color:var(--we)}
   var cache={};
   function load(force,dir){
     var r=range(),key=r.from+'/'+r.days;
-    if(cache[key]){data=cache[key].d;evs=data.events;wx=data.wx||wx;render(dir);if(!force&&Date.now()-cache[key].at<10*60*1000)return;}
+    if(cache[key]){data=cache[key].d;evs=data.events;wx=data.wx||wx;render(dir);if(!force&&Date.now()-cache[key].at<6*3600*1000)return;}
     else if(dir){evs=[];render(dir)}
     fetch(API+'&from='+r.from+'&days='+r.days,{cache:'no-store'}).then(function(x){if(!x.ok)throw new Error('HTTP '+x.status);return x.json()})
       .then(function(j){cache[key]={d:j,at:Date.now()};if(range().from+'/'+range().days!==key)return;data=j;evs=j.events;wx=j.wx||wx;
@@ -424,10 +424,10 @@ footer .err{margin-left:auto;color:var(--we)}
 
   function night(){var n=new Date(),h=n.getHours()+n.getMinutes()/60;document.documentElement.classList.toggle('night',h>=22||h<6.5)}
 
-  setInterval(function(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/data-v="([^"]+)"/);if(m&&m[1]!==VER)location.reload()}).catch(function(){})},3*60*1000);
+  setInterval(function(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/data-v="([^"]+)"/);if(m&&m[1]!==VER)location.reload()}).catch(function(){})},6*3600*1000);
   dow('dow1');dow('dow2');night();setView('week');renderSide();load(true);listCall();
-  setInterval(function(){load(true)},10*60*1000);
-  setInterval(function(){if(document.activeElement!==sin)listCall()},60*1000);
+  setInterval(function(){load(true)},6*3600*1000);
+  setInterval(function(){if(document.activeElement!==sin)listCall()},6*3600*1000);
   setInterval(function(){night();renderSide()},20*1000);
   setInterval(function(){if(view==='photos')renderPhotos()},60*1000);
   document.getElementById('phnext').addEventListener('click',function(e){e.stopPropagation();renderPhotos(true)});
