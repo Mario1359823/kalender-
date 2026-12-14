@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-v="2026-12-14-4">
+<html lang="de" data-v="2026-12-14-5">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -69,7 +69,7 @@ aside .foot{margin-top:auto;font-size:11px;opacity:.55;font-weight:500}
 <style>
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:12px;padding:2px 4px 10px;flex-shrink:0}
-header h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.5px}
+header h1{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:26px;font-weight:700;letter-spacing:-.5px}
 header h1 small{font-size:17px;font-weight:600;color:var(--mute);margin-left:8px}
 header .sp{flex:1}
 .btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px/1 inherit;padding:10px 14px;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
@@ -289,7 +289,7 @@ footer .err{margin-left:auto;color:var(--we)}
   function renderTitle(){
     var t=today(), s;
     if(view==='month'){var f=new Date(t.getFullYear(),t.getMonth()+offM,1);s=MON[f.getMonth()]+' <small>'+f.getFullYear()+'</small>'}
-    else if(view==='week'){var a=addD(monday(t),offW*7),b=addD(a,13);s=(offW===0?'Diese &amp; nächste Woche':a.getDate()+'. '+MON[a.getMonth()].slice(0,3)+' – '+b.getDate()+'. '+MON[b.getMonth()].slice(0,3))+' <small>KW '+isoWeek(a)+'–'+isoWeek(b)+'</small>'}
+    else if(view==='week'){var a=addD(monday(t),offW*7),b=addD(a,13);s=(offW===0?'Diese Woche':a.getDate()+'. '+MON[a.getMonth()].slice(0,3)+' – '+b.getDate()+'. '+MON[b.getMonth()].slice(0,3))+' <small>KW '+isoWeek(a)+'–'+isoWeek(b)+'</small>'}
     else s='Fotos';
     document.getElementById('title').innerHTML=s;
     document.getElementById('today').style.visibility=(view==='week'&&offW===0)||(view==='month'&&offM===0)||view==='photos'?'hidden':'visible';
