@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-v="2026-12-14-6">
+<html lang="de" data-v="2026-12-14-7">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -23,7 +23,7 @@ html.night{--bg:#000;--panel:#07080B;--panel2:#0B0C10;--ink:#8A8E99;--mute:#4A4F
 html.night .ev{filter:brightness(.5) saturate(.8)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:radial-gradient(1200px 700px at 70% -10%,#1A1E2E 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;transition:background .6s}
-#app{height:100%;display:flex;gap:14px;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px)}
+#app{height:100%;display:flex;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) max(6px, calc(env(safe-area-inset-bottom) - 8px)) calc(env(safe-area-inset-left) + 12px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -55,6 +55,7 @@ html.night .wxcard{color:#9C9BBE}
 .addrow button.mic{background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
 .addrow button.mic.rec{background:#E8445A;color:#fff;border-color:#E8445A;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(232,68,90,.25)}}
+.hint{font-size:12px;color:var(--accent);font-weight:600;padding:6px 4px 0}
 .items{flex:1;min-height:0;overflow-y:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
 .it{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;cursor:pointer}
 .it .bx{width:22px;height:22px;border-radius:7px;border:2px solid var(--mute);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;transition:all .15s}
@@ -75,6 +76,7 @@ html.night .wxcard{color:#9C9BBE}
   <div class="shop">
     <h3>🛒 Einkaufen <span class="cnt" id="scnt" style="display:none"></span></h3>
     <div class="addrow"><input id="sin" placeholder="Hinzufügen …" enterkeyhint="done" autocomplete="off" autocorrect="on"><button class="mic" id="smic" aria-label="Sprechen">🎤</button><button id="sadd" aria-label="Hinzufügen">＋</button></div>
+    <div class="hint" id="shint" style="display:none">Tastatur-Mikrofon 🎤 antippen, sprechen, dann „Fertig“.</div>
     <div class="items" id="slist"><div class="empty">Liste ist leer</div></div>
     <button class="clr" id="sclr" style="display:none">Erledigte entfernen</button>
   </div>
@@ -157,7 +159,7 @@ nav button.on{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(139
 </style>
 
 <style>
-footer{display:flex;gap:18px;align-items:center;padding:10px 6px 0;flex-shrink:0;font-size:13px;font-weight:600;color:var(--mute)}
+footer{display:flex;gap:18px;align-items:center;padding:6px 6px 0;flex-shrink:0;font-size:13px;font-weight:600;color:var(--mute)}
 footer i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 footer .err{margin-left:auto;color:var(--we)}
 .ph{position:absolute;inset:0;border-radius:20px;background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:18px;font-weight:600;overflow:hidden}
@@ -265,19 +267,13 @@ footer .err{margin-left:auto;color:var(--we)}
     items.sort(function(a,b){return a.done-b.done});renderList();listCall({done:id,value:x.done})}
   document.getElementById('slist').addEventListener('click',function(e){var t=e.target.closest('.it');if(t)toggle(+t.dataset.id)});
   document.getElementById('sclr').addEventListener('click',function(){items=items.filter(function(x){return !x.done});renderList();listCall({clear:true})});
-  // Sprache
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null;
+  // Sprache: iPad-Diktierfunktion der Tastatur nutzen (stabil), Hinweis einblenden
   document.getElementById('smic').addEventListener('click',function(){
-    var b=this;
-    if(!SR){sin.placeholder='Mikrofon auf der Tastatur antippen';sin.focus();return}
-    if(rec){rec.stop();return}
-    rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.maxAlternatives=1;
-    var finalTxt='';b.classList.add('rec');
-    rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++){t+=e.results[i][0].transcript}sin.value=t;if(e.results[e.results.length-1].isFinal)finalTxt=t};
-    rec.onerror=function(){};
-    rec.onend=function(){b.classList.remove('rec');rec=null;var t=finalTxt||sin.value;if(t){addItem(t);sin.value=''}};
-    try{rec.start()}catch(e){b.classList.remove('rec');rec=null;sin.focus()}
+    sin.placeholder='🎤 unten auf der Tastatur antippen';
+    document.getElementById('shint').style.display='block';
+    sin.focus();
   });
+  sin.addEventListener('blur',function(){sin.placeholder='Hinzufügen …';document.getElementById('shint').style.display='none'});
 
   // ---------- Termine ----------
   var ABBR=[[/Weihnachtsschließ/gi,'Weihn.-schließ'],[/Weihnachten/gi,'Weihn.'],[/Weihnachts(?=\w)/gi,'Weihn.-'],[/Vorauszahlung/gi,'VZ'],[/Rufnummernmitnahme/gi,'Rufnr.-Mitnahme']];
