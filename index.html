@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-v="2026-12-14-8">
+<html lang="de" data-v="2026-12-14-9">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -131,7 +131,7 @@ nav button.on{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(139
   <div class="stage">
     <section class="view on" id="week"><div class="dow" id="dow1"></div><div class="grid" id="wgrid"></div></section>
     <section class="view month" id="month"><div class="dow" id="dow2"></div><div class="grid" id="mgrid"></div></section>
-    <section class="view" id="photos"><div class="ph" id="ph"></div></section>
+    <section class="view" id="photos"><div class="ph" id="ph"></div><button class="phnext" id="phnext" aria-label="Nächstes Foto">Nächstes Foto ›</button></section>
   </div>
 
 <style>
@@ -163,7 +163,7 @@ footer{display:flex;gap:18px;align-items:center;padding:6px 6px 0;flex-shrink:0;
 footer i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 footer .err{margin-left:auto;color:var(--we)}
 .ph{position:absolute;inset:0;border-radius:20px;background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:18px;font-weight:600;overflow:hidden}
-.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}.slide.in{opacity:1}.slide.out{opacity:0}.slide .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.55)}.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.phnext{position:absolute;right:18px;bottom:18px;z-index:5;border:0;border-radius:999px;padding:12px 20px;font-family:inherit;font-size:17px;font-weight:600;color:#fff;background:rgba(12,14,19,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}.slide.in{opacity:1}.slide.out{opacity:0}.slide .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.55)}.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 </style>
   <footer>
     <span><i style="background:var(--dienst)"></i>Dienst</span>
@@ -340,11 +340,13 @@ footer .err{margin-left:auto;color:var(--we)}
   function render(dir){renderTitle();renderSide();
     if(view==='week')renderWeek(dir);else if(view==='month')renderMonth(dir);else renderPhotos();
     fit();}
-  var phOrder=[],phI=0,phKey='';
-  function renderPhotos(){var p=document.getElementById('ph');var ph=data&&data.photos||[];
+  var phOrder=[],phI=0,phKey='',phSlot='';
+  function renderPhotos(force){var p=document.getElementById('ph');var ph=data&&data.photos||[];
     if(!ph.length){p.innerHTML='Fotos folgen – Album wird noch verbunden';return}
     var k=ph.length+'|'+ph[0];if(k!==phKey){phKey=k;phOrder=ph.map(function(_,i){return i});for(var i=phOrder.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=phOrder[i];phOrder[i]=phOrder[j];phOrder[j]=t}phI=0}
-    var u=esc(ph[phOrder[phI++%phOrder.length]]);
+    var h=new Date().getHours();var slot=h>=20||h<6?'nacht'+(h<6?new Date(Date.now()-864e5).toDateString():new Date().toDateString()):new Date().toDateString()+h;
+    if(!force&&slot===phSlot&&p.querySelector('.slide'))return;if(slot!==phSlot&&phSlot!=='')phI++;phSlot=slot;if(force)phI++;
+    var u=esc(ph[phOrder[phI%phOrder.length]]);
     var pre=new Image();pre.onload=function(){var d=document.createElement('div');d.className='slide';d.innerHTML='<div class="bg" style="background-image:url(\''+u+'\')"></div><img src="'+u+'">';
       p.querySelectorAll('.slide').forEach(function(o){o.classList.add('out');setTimeout(function(){o.remove()},1200)});
       if(!p.querySelector('.slide'))p.textContent='';p.appendChild(d);requestAnimationFrame(function(){d.classList.add('in')})};pre.src=u.replace(/&amp;/g,'&')}
@@ -427,7 +429,8 @@ footer .err{margin-left:auto;color:var(--we)}
   setInterval(function(){load(true)},10*60*1000);
   setInterval(function(){if(document.activeElement!==sin)listCall()},60*1000);
   setInterval(function(){night();renderSide()},20*1000);
-  setInterval(function(){if(view==='photos')renderPhotos()},20*1000);
+  setInterval(function(){if(view==='photos')renderPhotos()},60*1000);
+  document.getElementById('phnext').addEventListener('click',function(e){e.stopPropagation();renderPhotos(true)});
   setInterval(function(){var d=new Date();if(d.getHours()===4&&d.getMinutes()<1)location.reload()},60*1000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)load(true)});
   window.addEventListener('resize',function(){fit()});
