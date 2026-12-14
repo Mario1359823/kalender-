@@ -141,7 +141,7 @@ html.night .ev.dienst.solid{background:#2A3240;color:#C9D2DE}
 .month .ev::before{width:3px}
 .month .cell.s1 .ev,.month .cell.s2 .ev,.month .cell.s3 .ev{font-size:12px;padding:2px 5px 2px 8px;margin-bottom:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
 .more{font-size:13px;font-weight:700;color:var(--mute);padding-left:6px}
-.ev:active{transform:scale(.97)}
+.ev{cursor:pointer}.ev:active{transform:scale(.97)}
 </style>
 
 <style>
@@ -325,8 +325,10 @@ footer .err{margin-left:auto;color:var(--we)}
     document.getElementById('sx').addEventListener('click',closeSheet);
   }
   function closeSheet(){document.getElementById('sheetbg').classList.remove('on')}
-  document.getElementById('sheetbg').addEventListener('click',function(ev){if(ev.target.id==='sheetbg')closeSheet()});
-  document.querySelector('.stage').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('.ev');if(t&&!moved)openSheet(+t.dataset.i)});
+  document.getElementById('sheetbg').addEventListener('click',function(ev){if(ev.target.id==='sheetbg'||ev.target.id==='sx')closeSheet()});
+  document.getElementById('sheetbg').addEventListener('touchend',function(ev){if(ev.target.id==='sheetbg'||ev.target.id==='sx'){ev.preventDefault();closeSheet()}});
+  document.getElementById('sheetbg').style.cursor='pointer';
+  document.querySelector('.stage').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('.ev');if(t&&!moved&&Date.now()-tapped>600)openSheet(+t.dataset.i)});
 
   // ---------- Daten ----------
   function range(){var t=today(),from,days;
@@ -353,11 +355,12 @@ footer .err{margin-left:auto;color:var(--we)}
   document.getElementById('next').addEventListener('click',function(){step(1)});
   document.getElementById('today').addEventListener('click',goToday);
   // Wischen: hoch/runter = Woche/Monat weiter/zurück, links/rechts = Ansicht wechseln
-  var sx=null,sy=null,moved=false;
+  var sx=null,sy=null,moved=false,tapped=0;
   document.addEventListener('touchstart',function(e){if(document.getElementById('sheetbg').classList.contains('on'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;moved=false},{passive:true});
   document.addEventListener('touchmove',function(e){if(sx===null)return;if(Math.abs(e.touches[0].clientX-sx)>12||Math.abs(e.touches[0].clientY-sy)>12)moved=true;e.preventDefault()},{passive:false});
   document.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
-    if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>50){step(dy<0?1:-1)}
+    if(Math.abs(dx)<12&&Math.abs(dy)<12){var t=e.target&&e.target.closest&&e.target.closest('.ev');if(t){tapped=Date.now();openSheet(+t.dataset.i)}}
+    else if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>50){step(dy<0?1:-1)}
     else if(Math.abs(dx)>70){var o=['week','month','photos'],i=o.indexOf(view);
       if(dx<0&&i<2){offW=0;offM=0;setView(o[i+1]);load()}else if(dx>0&&i>0){offW=0;offM=0;setView(o[i-1]);load()}}
     setTimeout(function(){moved=false},50);
