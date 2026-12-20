@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-v="2026-12-14-11">
+<html lang="de" data-v="2026-12-20-1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -383,15 +383,15 @@ footer .err{margin-left:auto;color:var(--we)}
     if(view==='month'){var f=new Date(t.getFullYear(),t.getMonth()+offM,1);from=monday(f);days=42}
     else{from=addD(monday(t),offW*7);days=14}
     return {from:iso(from),days:days};}
-  var cache={};
+  var cache={},retryT=0,retryMs=20000;
   function load(force,dir){
     var r=range(),key=r.from+'/'+r.days;
     if(cache[key]){data=cache[key].d;evs=data.events;wx=wxLive||data.wx||wx;render(dir);if(!force&&Date.now()-cache[key].at<6*3600*1000)return;}
     else if(dir){evs=[];render(dir)}
     fetch(API+'&from='+r.from+'&days='+r.days,{cache:'no-store'}).then(function(x){if(!x.ok)throw new Error('HTTP '+x.status);return x.json()})
       .then(function(j){cache[key]={d:j,at:Date.now()};if(range().from+'/'+range().days!==key)return;data=j;evs=j.events;wx=wxLive||j.wx||wx;
-        document.getElementById('stand').textContent='Aktualisiert '+j.stand;listCall();showErr('');render(0)})
-      .catch(function(e){showErr('Keine Verbindung')});
+        retryMs=20000;document.getElementById('stand').textContent='Aktualisiert '+j.stand;if(!wx)loadWx();listCall();showErr('');render(0)})
+      .catch(function(e){showErr('Keine Verbindung – neuer Versuch …');clearTimeout(retryT);retryT=setTimeout(function(){load(true)},retryMs);retryMs=Math.min(retryMs*2,10*60*1000)});
   }
   function showErr(m){document.getElementById('err').textContent=m}
 
@@ -434,7 +434,7 @@ footer .err{margin-left:auto;color:var(--we)}
   function loadWx(){fetch('https://api.open-meteo.com/v1/forecast?latitude=52.47&longitude=13.5&current=temperature_2m,weather_code,apparent_temperature,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,sunrise,sunset&timezone=Europe%2FBerlin&forecast_days=6',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var d=j.daily,R=Math.round;
     wx={temp:R(j.current.temperature_2m),code:j.current.weather_code,text:wxTxt(j.current.weather_code),hi:R(d.temperature_2m_max[0]),lo:R(d.temperature_2m_min[0]),pop:d.precipitation_probability_max?R(d.precipitation_probability_max[0]):null,feels:R(j.current.apparent_temperature),wind:R(j.current.wind_speed_10m),isDay:j.current.is_day,sunrise:String(d.sunrise[0]).slice(11,16),sunset:String(d.sunset[0]).slice(11,16),
       week:d.time.slice(1,6).map(function(t,k){return {d:t,code:d.weather_code[k+1],hi:R(d.temperature_2m_max[k+1]),lo:R(d.temperature_2m_min[k+1])}})};wxLive=wx;renderSide()}).catch(function(){})}
-  setInterval(loadWx,3600*1000);
+  setInterval(loadWx,3600*1000);setTimeout(loadWx,1500);
   setInterval(function(){if(view==='photos')renderPhotos()},60*1000);
   document.getElementById('phnext').addEventListener('click',function(e){e.stopPropagation();renderPhotos(true)});
   setInterval(function(){var d=new Date();if(d.getHours()===4&&d.getMinutes()<1)location.reload()},60*1000);
