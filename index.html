@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-v="2026-12-20-1">
+<html lang="de" data-v="2026-12-20-2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -194,6 +194,7 @@ footer .err{margin-left:auto;color:var(--we)}
 </div>
 <script>
 (function(){
+  window.onerror=function(m,u,l){var el=document.getElementById('err');if(el)el.textContent='Fehler: '+m+' (Zeile '+l+')'};
   var TOKEN = new URLSearchParams(location.search).get('token') || '';
   if(!TOKEN){document.body.innerHTML='<p style="padding:40px;font:600 20px -apple-system">Bitte den Link mit ?token=... öffnen.</p>';return;}
   var API = 'https://uuujevqjfnegbzalxdev.supabase.co/functions/v1/fridge?api=events&token=' + encodeURIComponent(TOKEN);
@@ -391,7 +392,7 @@ footer .err{margin-left:auto;color:var(--we)}
     fetch(API+'&from='+r.from+'&days='+r.days,{cache:'no-store'}).then(function(x){if(!x.ok)throw new Error('HTTP '+x.status);return x.json()})
       .then(function(j){cache[key]={d:j,at:Date.now()};if(range().from+'/'+range().days!==key)return;data=j;evs=j.events;wx=wxLive||j.wx||wx;
         retryMs=20000;document.getElementById('stand').textContent='Aktualisiert '+j.stand;if(!wx)loadWx();listCall();showErr('');render(0)})
-      .catch(function(e){showErr('Keine Verbindung – neuer Versuch …');clearTimeout(retryT);retryT=setTimeout(function(){load(true)},retryMs);retryMs=Math.min(retryMs*2,10*60*1000)});
+      .catch(function(e){showErr('Keine Verbindung ('+(e&&e.message||e)+') – neuer Versuch …');clearTimeout(retryT);retryT=setTimeout(function(){load(true)},retryMs);retryMs=Math.min(retryMs*2,10*60*1000)});
   }
   function showErr(m){document.getElementById('err').textContent=m}
 
